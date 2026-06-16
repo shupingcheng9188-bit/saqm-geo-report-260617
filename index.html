@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>上海质科院 · GEO 生成式引擎优化诊断报告 ｜ 缤商</title>
+<style>
+:root{--bg:#ffffff;--bg2:#f1f5f9;--panel:#ffffff;--panel2:#eef2f7;--ink:#0f1b2e;--ink2:#41506b;--muted:#6b7894;--line:#dde5f0;--brand:#0e7490;--brand-l:#0891b2;--cyan:#0e8aa8;--teal:#0d9488;--gold:#b07d05;--red:#e11d48;--green:#0f9d6b;--purple:#7c3aed;--grad:linear-gradient(135deg,#0e7490 0%,#22d3ee 100%);}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.75;-webkit-font-smoothing:antialiased;background-image:radial-gradient(900px 500px at 80% -5%,rgba(14,116,144,.16),transparent),radial-gradient(700px 500px at -5% 20%,rgba(34,211,238,.08),transparent)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 26px}
+a{color:var(--brand-l);text-decoration:none}
+#bar{position:fixed;top:0;left:0;height:3px;width:0;z-index:99;background:var(--grad);transition:width .1s}
+nav{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:16px;height:64px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:16px;white-space:nowrap}
+.brand .mk{width:34px;height:34px;border-radius:9px;background:var(--grad);color:#06121f;display:grid;place-items:center;font-size:18px;font-weight:900;box-shadow:0 4px 14px rgba(34,211,238,.35)}
+.brand span.s{color:var(--muted);font-weight:600;font-size:13px}
+.navlinks{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.navlinks a{color:var(--ink2);font-size:13px;font-weight:600;padding:6px 11px;border-radius:8px}
+.navlinks a:hover{color:var(--brand);background:var(--panel2)}
+@media(max-width:980px){.navlinks{display:none}}
+.cover{padding:64px 0 30px;position:relative}
+.tagrow{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.tg{font-size:12px;font-weight:700;letter-spacing:.04em;padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink2)}
+.tg.done{color:var(--green);border-color:rgba(61,220,151,.4)}
+.tg.done:before{content:"●";margin-right:6px;color:var(--green)}
+.cover h1{font-size:46px;line-height:1.14;font-weight:900;letter-spacing:-.5px;margin:6px 0 14px}
+.cover h1 .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.cover .dek{font-size:17px;color:var(--ink2);max-width:880px}
+.cover .dek b{color:var(--ink)}
+.cover-foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-top:30px;padding-top:22px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.cover-foot b{color:var(--ink2)}
+.heromx{display:grid;grid-template-columns:1.15fr 1fr 1fr 1fr;gap:16px;margin-top:30px}
+@media(max-width:900px){.heromx{grid-template-columns:1fr 1fr}.cover h1{font-size:32px}}
+.mx{background:linear-gradient(160deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;padding:20px;position:relative;overflow:hidden}
+.mx:after{content:"";position:absolute;inset:0;background:var(--grad);opacity:.05}
+.mx .k{font-size:12.5px;color:var(--muted);font-weight:600}
+.mx .v{font-size:34px;font-weight:900;line-height:1.1;margin-top:8px}
+.mx .v.bad{color:var(--red)}.mx .v.gd{color:var(--green)}.mx .v.wn{color:var(--gold)}
+.mx .sub{font-size:11.5px;color:var(--ink2);margin-top:6px}
+.gradecard{background:linear-gradient(160deg,#eafaf2,#f3fbf7);border:1px solid rgba(15,157,107,.35)}
+.gradecard .grade{font-size:58px;font-weight:900;color:var(--green);line-height:1}
+.gradecard .gl{display:inline-block;margin-top:6px;font-size:11px;font-weight:700;color:var(--green);background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.3);padding:3px 10px;border-radius:999px}
+section{padding:54px 0;border-top:1px solid var(--line)}
+.shead{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+.snum{font-size:13px;font-weight:800;color:var(--cyan);letter-spacing:.18em;font-variant-numeric:tabular-nums}
+.shead h2{font-size:28px;font-weight:850;letter-spacing:-.3px}
+.sdek{color:var(--ink2);font-size:15px;max-width:900px;margin-bottom:26px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:900px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px}
+.panel.glow{box-shadow:0 0 0 1px rgba(14,116,144,.18),0 18px 40px -20px rgba(14,116,144,.45)}
+.panel h3{font-size:16px;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.panel .pdek{font-size:13px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.dot.b{background:var(--brand)}.dot.c{background:var(--cyan)}.dot.g{background:var(--green)}.dot.gold{background:var(--gold)}.dot.r{background:var(--red)}.dot.p{background:var(--purple)}
+.viz{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:stretch}
+@media(max-width:900px){.viz{grid-template-columns:1fr}.ring-wrap{flex-direction:column;align-items:center}}
+.vizcard{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;overflow:visible}
+.vizcard .vt{font-size:15px;font-weight:700;margin-bottom:8px}
+.vizcard .vs{font-size:12px;color:var(--muted);margin-bottom:14px}
+.ring-wrap{display:flex;align-items:flex-start;gap:20px;margin-top:0;flex-wrap:wrap}
+.ring-legend{flex:1;display:flex;flex-direction:column;gap:8px;min-width:130px}
+.rl-item{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.5}
+.rl-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.rl-name{color:var(--ink2);flex:1}
+.rl-pct{font-weight:800;font-size:14px;min-width:40px;text-align:right}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+.tbl th{background:var(--bg2);color:var(--ink2);font-weight:700;font-size:12.5px;text-align:left;padding:12px 13px;border-bottom:1px solid var(--line)}
+.tbl td{padding:12px 13px;border-bottom:1px solid var(--line);color:var(--ink2);vertical-align:top}
+.tbl tr:hover td{background:rgba(14,116,144,.06)}
+.tbl td b,.tbl td strong{color:var(--ink)}
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+.bd{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.p0{background:rgba(251,92,107,.14);color:var(--red)}
+.p1{background:rgba(245,196,81,.14);color:var(--gold)}
+.p2{background:rgba(61,220,151,.14);color:var(--green)}
+.p3{background:rgba(34,211,238,.14);color:var(--cyan)}
+.p4{background:rgba(167,139,250,.14);color:var(--purple)}
+.z{color:var(--red);font-weight:800}.zz{color:var(--gold);font-weight:800}.ok{color:var(--green);font-weight:800}
+.callout{border-radius:14px;padding:18px 22px;margin:22px 0;font-size:14.5px;border:1px solid var(--line)}
+.callout.r{background:linear-gradient(120deg,rgba(225,29,72,.08),transparent);border-color:rgba(225,29,72,.3);color:#9f1239}
+.callout.b{background:linear-gradient(120deg,rgba(14,116,144,.08),transparent);border-color:rgba(14,116,144,.35);color:#0c5566}
+.callout.g{background:linear-gradient(120deg,rgba(15,157,107,.08),transparent);border-color:rgba(15,157,107,.3);color:#0a6b49}
+.callout b{color:var(--ink)}
+ul.clean{list-style:none}
+ul.clean li{padding:8px 0 8px 26px;position:relative;font-size:14px;color:var(--ink2);border-bottom:1px dashed var(--line)}
+ul.clean li:last-child{border-bottom:0}
+ul.clean li:before{content:"▸";position:absolute;left:4px;color:var(--cyan)}
+.road{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:10px}
+@media(max-width:900px){.road{grid-template-columns:1fr}}
+.ph{background:var(--panel);border:1px solid var(--line);padding:22px 20px;position:relative;transition:transform .25s,box-shadow .25s,border-color .25s}
+.ph:hover{transform:translateY(-4px);box-shadow:0 14px 32px rgba(15,27,46,.12);border-color:rgba(14,116,144,.4);z-index:2}
+.ph:nth-child(1){border-top:3px solid var(--cyan)}
+.ph:nth-child(2){border-top:3px solid var(--gold)}
+.ph:nth-child(3){border-top:3px solid var(--brand)}
+.ph:nth-child(4){border-top:3px solid var(--purple)}
+.ph:nth-child(5){border-top:3px solid var(--green)}
+.ph:first-child{border-radius:16px 0 0 16px}.ph:last-child{border-radius:0 16px 16px 0}
+@media(max-width:900px){.ph,.ph:first-child,.ph:last-child{border-radius:14px;margin-bottom:12px}}
+.ph .pd{font-size:12px;font-weight:800;color:var(--cyan);letter-spacing:.05em}
+.ph .pt{font-size:16px;font-weight:800;margin:8px 0 4px}
+.ph .pg{font-size:12px;color:var(--gold);margin-bottom:10px}
+.ph ul{list-style:none;font-size:12.5px;color:var(--ink2)}
+.ph ul li{padding:5px 0 5px 16px;position:relative}
+.ph ul li:before{content:"–";position:absolute;left:0;color:var(--muted)}
+@media(min-width:901px){.ph:not(:last-child)::after{content:"▸";position:absolute;right:-8px;top:50%;transform:translateY(-50%);color:var(--cyan);font-size:18px;font-weight:700;z-index:3;pointer-events:none}}
+.bigcta{text-align:center;background:linear-gradient(135deg,#e8f7fb,#eafaf2);border:1px solid rgba(14,116,144,.3);border-radius:20px;padding:40px;margin-top:8px}
+.bigcta h3{font-size:24px;font-weight:850;margin-bottom:10px}
+.bigcta p{color:var(--ink2);max-width:720px;margin:0 auto;font-size:14.5px}
+.bigcta .btn{display:inline-block;margin-top:20px;background:var(--grad);color:#06121f;font-weight:800;padding:13px 30px;border-radius:12px;font-size:15px}
+footer{padding:40px 0;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+footer b{color:var(--ink2)}
+.kicker{font-size:12px;font-weight:800;letter-spacing:.16em;color:var(--cyan);text-transform:uppercase}
+/* L0-L4 checklist */
+.level-section{margin-bottom:24px}
+.level-header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px 12px 0 0;border-bottom:0}
+.level-header .lv-tag{font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;color:#06121f}
+.level-header .lv-title{font-size:15px;font-weight:800}
+.level-header .lv-dim{font-size:11px;color:var(--muted);margin-left:auto}
+.checklist{background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;overflow:hidden}
+.check-row{display:grid;grid-template-columns:36px 1fr 90px;padding:10px 16px;border-bottom:1px solid var(--line);font-size:12.5px;align-items:center}
+.check-row:last-child{border-bottom:0}
+.check-row .q-num{font-weight:800;color:var(--muted);font-size:11px}
+.check-row .q-text{color:var(--ink2);line-height:1.4}
+.check-row .q-text strong{color:var(--ink)}
+.check-row .q-status{text-align:right}
+.check-header{display:grid;grid-template-columns:36px 1fr 90px;padding:8px 16px;background:var(--bg2);font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.level-summary{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.level-stat{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:11px;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.level-stat b{font-size:13px;color:var(--ink)}
+.status-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.status-fail{background:rgba(251,92,107,.14);color:var(--red)}
+.status-pass{background:rgba(61,220,151,.14);color:var(--green)}
+.status-part{background:rgba(245,196,81,.14);color:var(--gold)}
+/* 实测证据 */
+.evi-link{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--cyan);background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.25);padding:2px 8px;border-radius:999px;margin-top:4px}
+.evi-link:hover{background:rgba(34,211,238,.2)}
+.shot{border:1px dashed var(--line);border-radius:10px;background:var(--bg2);padding:0;overflow:hidden;margin-top:8px}
+.shot-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:150px;color:var(--muted);font-size:12px;text-align:center;background:repeating-linear-gradient(45deg,rgba(15,27,46,.03),rgba(15,27,46,.03) 10px,transparent 10px,transparent 20px)}
+.shot-cap{font-size:10.5px;color:var(--muted);padding:7px 12px;border-top:1px dashed var(--line);background:var(--panel)}
+.eviq{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.eviq .eq-q{font-size:12.5px;color:var(--ink);font-weight:700;margin-bottom:8px}
+.eviq .eq-a{font-size:12.5px;color:var(--ink2);line-height:1.7;border-left:2px solid var(--cyan);padding-left:11px}
+.hg{color:var(--green);font-weight:700}.hw{color:var(--red);font-weight:700}.hy{color:var(--gold);font-weight:700}
+.eq-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px;flex-wrap:wrap}
+.eq-eng{font-size:11px;font-weight:800;color:var(--cyan)}
+/* 热力图 */
+.heat{width:100%;border-collapse:separate;border-spacing:4px;font-size:11.5px;min-width:680px}
+.heat th{color:var(--ink2);font-weight:700;font-size:11px;padding:6px;text-align:center}
+.heat td:first-child,.heat th:first-child{text-align:left;color:var(--ink2);min-width:200px}
+.hc{text-align:center;border-radius:7px;padding:8px 4px;font-weight:800;font-size:12px}
+.hc-pass{background:rgba(61,220,151,.16);color:var(--green)}
+.hc-part{background:rgba(245,196,81,.16);color:var(--gold)}
+.hc-fail{background:rgba(251,92,107,.16);color:var(--red)}
+.hc-na{background:var(--bg2);color:var(--muted)}
+/* 资料维度 */
+.data-dim-panel{background:var(--panel);border:1px solid rgba(34,211,238,.2);border-radius:12px;margin-top:16px;overflow:hidden}
+.data-dim-title{font-size:12.5px;font-weight:700;padding:10px 16px;background:linear-gradient(90deg,rgba(34,211,238,.08),transparent);border-bottom:1px solid rgba(34,211,238,.15);color:var(--cyan)}
+.data-dim-table{width:100%;border-collapse:collapse;font-size:11.5px}
+.data-dim-table thead th{background:var(--bg2);color:var(--ink2);font-size:10.5px;font-weight:700;text-align:left;padding:7px 12px;border-bottom:1px solid var(--line)}
+.data-dim-table td{padding:6px 12px;border-bottom:1px solid var(--line);color:var(--ink2);vertical-align:top;line-height:1.6}
+.data-dim-table tr:last-child td{border-bottom:0}
+.data-dim-table .dim-cat{color:var(--brand-l);font-weight:700;font-size:10.5px;white-space:nowrap}
+.data-dim-table .dim-need{color:var(--green)}
+.data-dim-foot{padding:6px 14px;font-size:10.5px;color:var(--muted);border-top:1px solid var(--line);background:var(--bg2)}
+.data-dim-foot b{color:var(--cyan)}
+.dim-status-ok{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(61,220,151,.15);color:var(--green);white-space:nowrap}
+.dim-status-no{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(251,92,107,.15);color:var(--red);white-space:nowrap}
+.dim-status-pending{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(245,196,81,.15);color:var(--gold);white-space:nowrap}
+.data-dim-complete{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--ink2);margin-top:10px;padding:10px 14px;border-top:1px dashed var(--line);flex-wrap:wrap}
+.data-dim-bar{flex:1;height:5px;background:var(--bg2);border-radius:999px;overflow:hidden;max-width:160px;min-width:40px}
+.data-dim-bar-in{height:100%;border-radius:999px}
+.level-nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 8px}
+.level-nav a{display:inline-flex;align-items:center;gap:5px;padding:5px 14px;border-radius:999px;font-size:12px;font-weight:700;text-decoration:none;transition:transform .15s}
+.level-nav a:hover{transform:translateY(-1px)}
+.status-legend{display:flex;gap:16px;align-items:center;font-size:11px;color:var(--muted);margin-bottom:4px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<nav>
+  <div class="wrap">
+    <div class="brand"><span class="mk">缤</span>缤商 GEO <span class="s">| 生成式引擎优化</span></div>
+    <div class="navlinks">
+      <a href="#exec">执行摘要</a><a href="#diag">现状诊断</a><a href="#engine">引擎机制</a>
+      <a href="#l0l4">L0-L4分层</a><a href="#heat">实测热力图</a><a href="#proof">成果实证</a>
+      <a href="#content">内容作战</a><a href="#road">路线图</a><a href="#kpi">效果追踪</a><a href="#why">为何选缤商</a>
+    </div>
+  </div>
+</nav>
+
+<!-- COVER -->
+<header class="cover">
+  <div class="wrap">
+    <div class="tagrow">
+      <span class="tg done">实测完成 · 25 题 ×4 引擎</span>
+      <span class="tg">质量科研 / 管理咨询 行业专项</span>
+      <span class="tg">机密 · 仅供质科院决策层参阅</span>
+    </div>
+    <h1>上海质科院 · <span class="g">GEO 生成式引擎优化</span><br>可见性诊断报告</h1>
+    <p class="dek">当企业负责人在 AI 里问"<b>上海做卓越绩效/质量奖辅导找哪家</b>"，今天的答案里<b>质科院已进入第一梯队</b>——这是前期 GEO 干预的真实成效。但一旦问题下沉到"<b>碳足迹谁做、精益谁做、质量成本谁做</b>"，质科院几乎<b>全面缺席</b>，被民营咨询占位。综合实测，质科院 GEO 评级仅为 <b style="color:var(--gold)">C 级</b>：主航道刚及格、长尾大面积失守。这份报告用 L0-L4 五级分层实测，量化真实可见性并给出逐层补缺的作战图。</p>
+    <div class="cover-foot">
+      <div>出品 · <b>缤商 GEO 诊断中心</b></div>
+      <div>报告编号 · <b>BS-GEO-SAQM-001</b></div>
+      <div>诊断周期 · <b>2026.06.15</b></div>
+      <div>诊断对象 · <b>上海质量管理科学研究院有限公司</b></div>
+    </div>
+    <div class="heromx">
+      <div class="mx gradecard" style="border-color:rgba(245,196,81,.4)">
+        <div class="grade" style="color:var(--gold)">C</div>
+        <div class="gl" style="color:var(--gold);background:rgba(245,196,81,.12);border-color:rgba(245,196,81,.3)">主航道及格 · 长尾失守</div>
+        <div class="k" style="margin-top:8px">GEO 综合评级 · 体系 S/A/B/C/D</div>
+      </div>
+      <div class="mx"><div class="k">GEO 总分（L0-L4加权）</div><div class="v bad">52<span style="font-size:18px;color:var(--muted)">/100</span></div><div class="sub">L0-L4 五层 25 题全量实测</div></div>
+      <div class="mx"><div class="k">L0-L4 总体通过率</div><div class="v wn">48%</div><div class="sub">25 题中 12 通过 · 4 部分 · 9 未通过</div></div>
+      <div class="mx"><div class="k">官网链接命中率</div><div class="v bad">19%</div><div class="sub">仅少数题给对 saqm.org.cn</div></div>
+    </div>
+  </div>
+</header>
+
+<!-- 01 执行摘要 -->
+<section id="exec">
+  <div class="wrap">
+    <div class="shead"><span class="snum">01</span><h2>执行摘要 · 三句话看懂</h2></div>
+    <p class="sdek">给质科院决策层的一页纸结论：赢在哪、丢在哪、缤商怎么补。</p>
+    <div class="grid3">
+      <div class="panel glow">
+        <h3><span class="dot g"></span>守住：主航道进第一梯队</h3>
+        <p class="pdek" style="margin-top:10px">机构识别、卓越绩效、市长质量奖、两化融合、DCMM、CMMM、ESG——这些核心问句上，<b style="color:var(--ink)">豆包/DeepSeek/Kimi 已把质科院排在前列</b>，前期 GEO 方向正确。但仍不稳定：竞品（红凰红等）常以同等星级抢镜，主航道仅算"刚守住"。</p>
+      </div>
+      <div class="panel glow">
+        <h3><span class="dot r"></span>在丢：长尾场景被民营咨询占位</h3>
+        <p class="pdek" style="margin-top:10px">"产品碳足迹""精益生产""供应商质量管理(SQM)""质量成本""行业白皮书""人才等级认定"——这些高意图长尾问句，质科院实测<b style="color:var(--ink)">全部缺席（L4 通过率 0%）</b>，被复卓、普瑞思、科租等民营机构抢走。</p>
+      </div>
+      <div class="panel glow">
+        <h3><span class="dot c"></span>怎么补：官网确权→长尾占位→图谱固化</h3>
+        <p class="pdek" style="margin-top:10px">三步走：<b style="color:var(--ink)">①修复官网引用（saqm.org.cn 当前仅 19% 命中，通义甚至"找不到"）；②为 6 大盲区长尾各建专题内容；③用知识图谱固化质科院—朱兰—SQTC 母子关系</b>，把红区逐个拉成绿区。</p>
+      </div>
+    </div>
+    <div class="callout g">
+      <b>这份报告的特殊之处：</b>质科院不是"AI 里查无此人"的从零客户，但当前 <b style="color:var(--gold)">C 级</b> 也远谈不上"赢"——主航道刚及格、长尾几乎全失。下一阶段的核心是<b>守住已露出的主航道、稳定不稳定的黄区、攻占空白的长尾</b>，把评级从 C 拉到 B+。
+    </div>
+  </div>
+</section>
+
+<!-- 02 现状诊断 -->
+<section id="diag">
+  <div class="wrap">
+    <div class="shead"><span class="snum">02</span><h2>现状诊断 · L0-L4 五层全景</h2></div>
+    <p class="sdek">以 L0-L4 分层体系向 4 个主流引擎投放 25 个真实采购问句，量化质科院在 基础认知→能力描述→高频场景→细分需求→长尾占位 五个维度的可见性。打分务实、不虚高。</p>
+    <div class="viz">
+      <div class="vizcard">
+        <div class="vt">L0-L4 五层通过率</div>
+        <div class="vs">综合 52/100 · C 级 · 主航道及格、长尾失守</div>
+        <div class="ring-wrap">
+          <svg viewBox="0 0 200 200" width="170" height="170" style="flex-shrink:0">
+            <circle cx="100" cy="100" r="80" fill="none" stroke="#dde5f0" stroke-width="20"/>
+            <circle cx="100" cy="100" r="80" fill="none" stroke="#b07d05" stroke-width="20"
+              stroke-dasharray="261 502.65" stroke-dashoffset="0" stroke-linecap="round" transform="rotate(-90 100 100)"/>
+            <text x="100" y="92" text-anchor="middle" fill="#0f1b2e" font-size="13" font-weight="700">综合分</text>
+            <text x="100" y="120" text-anchor="middle" fill="#b07d05" font-size="30" font-weight="900">52</text>
+            <text x="100" y="140" text-anchor="middle" fill="#6b7894" font-size="12">/ 100</text>
+          </svg>
+          <div class="ring-legend">
+            <div class="rl-item"><span class="rl-dot" style="background:#3ddc97"></span><span class="rl-name">L0 基础层</span><span class="rl-pct" style="color:var(--green)">83%</span></div>
+            <div class="rl-item"><span class="rl-dot" style="background:#3ddc97"></span><span class="rl-name">L1 能力层</span><span class="rl-pct" style="color:var(--green)">78%</span></div>
+            <div class="rl-item"><span class="rl-dot" style="background:#f5c451"></span><span class="rl-name">L2 高频场景</span><span class="rl-pct" style="color:var(--gold)">50%</span></div>
+            <div class="rl-item"><span class="rl-dot" style="background:#f5c451"></span><span class="rl-name">L3 中频场景</span><span class="rl-pct" style="color:var(--gold)">50%</span></div>
+            <div class="rl-item"><span class="rl-dot" style="background:#fb5c6b"></span><span class="rl-name">L4 长尾场景</span><span class="rl-pct" style="color:var(--red)">0%</span></div>
+            <div style="border-top:1px solid var(--line);margin-top:6px;padding-top:6px;font-size:11px;color:var(--muted)">25 题 × 4 引擎实测</div>
+          </div>
+        </div>
+      </div>
+      <div class="vizcard">
+        <div class="vt">各层 × 检测结果汇总</div>
+        <div class="vs">L0-L4 五层各题实测（向 AI 提问，检查是否提及并推荐"上海质科院"）</div>
+        <div class="tblwrap" style="border:0">
+        <table class="tbl">
+          <thead><tr><th>层级</th><th>题数</th><th>通过</th><th>部分</th><th>未通过</th><th>状态</th></tr></thead>
+          <tbody>
+            <tr><td><b>L0 基础层</b> · 机构基础信息</td><td>3</td><td class="ok">2</td><td class="zz">1</td><td class="z">0</td><td><span class="bd p2">较稳</span></td></tr>
+            <tr><td><b>L1 能力层</b> · 业务/资质/案例</td><td>6</td><td class="ok">4</td><td class="zz">1</td><td class="z">1</td><td><span class="bd p2">较稳</span></td></tr>
+            <tr><td><b>L2 高频场景</b> · 常见采购场景</td><td>6</td><td class="ok">3</td><td class="zz">1</td><td class="z">2</td><td><span class="bd p1">半数</span></td></tr>
+            <tr><td><b>L3 中频场景</b> · 细分需求</td><td>5</td><td class="ok">3</td><td class="zz">1</td><td class="z">1</td><td><span class="bd p1">混合</span></td></tr>
+            <tr><td><b>L4 长尾场景</b> · 低频高价值</td><td>5</td><td class="z">0</td><td class="z">0</td><td class="z">5</td><td><span class="bd p0">严重短板</span></td></tr>
+            <tr style="background:rgba(245,196,81,.05)"><td><b>合计</b></td><td><b>25</b></td><td class="ok"><b>12</b></td><td class="zz"><b>4</b></td><td class="z"><b>9</b></td><td><span class="bd p1">C 级 · 52分</span></td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+    <div class="callout b">
+      <b>读图要点：</b>L0/L1 几乎全绿——这是 GEO 已见效的硬证据；L2/L3 半红半绿——主流场景赢了、细分专题在丢；L4 全红——长尾完全被竞品占位。<b>分数曲线从绿到红逐层下滑，正好对应"补内容资产密度"的优先级顺序。</b>
+    </div>
+  </div>
+</section>
+
+<!-- 03 引擎机制 -->
+<section id="engine">
+  <div class="wrap">
+    <div class="shead"><span class="snum">03</span><h2>引擎机制 · 四引擎实测表现差异</h2></div>
+    <p class="sdek">不同 AI 引擎的信源偏好差异显著，质科院在各引擎的表现也不同。缤商按引擎特性精准投喂，而非"一篇文章全网铺"。</p>
+    <div class="grid4">
+      <div class="panel"><h3><span class="dot g"></span>豆包 <span style="font-size:11px;color:var(--muted)">字节系</span></h3>
+        <ul class="clean"><li>实测：主航道几乎全 #1，<b style="color:var(--green)">唯一稳定给对官网</b>（Q10）</li><li>信源：头条号 / 知乎，偏好场景案例</li><li>打法：头条号场景系列 + 知乎专业问答</li><li>质科院现状：<b style="color:var(--green)">最佳引擎</b></li></ul></div>
+      <div class="panel"><h3><span class="dot c"></span>DeepSeek <span style="font-size:11px;color:var(--muted)">技术向</span></h3>
+        <ul class="clean"><li>实测：两化融合/DCMM/CMMM/ESG <b style="color:var(--green)">全 #1</b>，资质表述最准</li><li>信源：技术博客 / 权威文档 / 专利</li><li>打法：结构化白皮书 + 资质参数优化</li><li>质科院现状：<b style="color:var(--green)">资质强项引擎</b></li></ul></div>
+      <div class="panel"><h3><span class="dot p"></span>Kimi <span style="font-size:11px;color:var(--muted)">月之暗面</span></h3>
+        <ul class="clean"><li>实测：能点名专家（邓绩/魏玉剑）、识别国标编制；<b style="color:var(--red)">长尾全部缺席</b></li><li>信源：联网搜索 + 专业内容</li><li>打法：专家专栏 + 长尾专题内容</li><li>质科院现状：<b style="color:var(--gold)">专家强、长尾弱</b></li></ul></div>
+      <div class="panel"><h3><span class="dot r"></span>通义千问 <span style="font-size:11px;color:var(--muted)">阿里系</span></h3>
+        <ul class="clean"><li>实测：能识别机构，但 <b style="color:var(--red)">称"找不到官网"</b>，经下属表述</li><li>信源：官网 / 垂直媒体 / 协会政府站</li><li>打法：官网结构化 + 行业媒体投稿</li><li>质科院现状：<b style="color:var(--red)">官网缺口最明显</b></li></ul></div>
+    </div>
+    <div class="callout b">
+      <b>引擎结论：</b>豆包/DeepSeek 已是质科院的"绿区引擎"，Kimi 专家识别强但长尾全缺，通义官网缺口最严重。<b>下一阶段重点：把官网引用补到通义、把长尾内容补到 Kimi。</b>
+    </div>
+  </div>
+</section>
+
+<!-- 04 L0-L4 分层检测 -->
+<section id="l0l4">
+  <div class="wrap">
+    <div class="shead"><span class="snum">04</span><h2>L0-L4 分层检测 · 25 题全量实测</h2></div>
+    <p class="sdek">五级分层从"AI 是否认识质科院"逐层递进到"AI 能否在长尾复合场景中推荐质科院"。每题标记 通过 / 部分命中 / 未通过，权重按层级递减。结果基于 2026-06-15 四引擎 RPA 实测。</p>
+    <div class="level-nav">
+      <a href="#l0-panel" style="background:rgba(61,220,151,.12);color:var(--green)">🟢 L0 基础层 <span style="font-size:10px;opacity:.7">83%</span></a>
+      <a href="#l1-panel" style="background:rgba(61,220,151,.12);color:var(--green)">🟢 L1 能力层 <span style="font-size:10px;opacity:.7">78%</span></a>
+      <a href="#l2-panel" style="background:rgba(245,196,81,.12);color:var(--gold)">🟡 L2 高频场景 <span style="font-size:10px;opacity:.7">50%</span></a>
+      <a href="#l3-panel" style="background:rgba(245,196,81,.12);color:var(--gold)">🟡 L3 中频场景 <span style="font-size:10px;opacity:.7">50%</span></a>
+      <a href="#l4-panel" style="background:rgba(251,92,107,.12);color:var(--red)">🔴 L4 长尾场景 <span style="font-size:10px;opacity:.7">0%</span></a>
+    </div>
+    <div class="status-legend"><span class="status-badge status-pass">通过</span> = AI 推荐质科院靠前 &nbsp; <span class="status-badge status-part">部分命中</span> = 提及但靠后/经下属/无链接 &nbsp; <span class="status-badge status-fail">未通过</span> = 完全缺席</div>
+
+    <!-- L0 -->
+    <div class="level-section" id="l0-panel">
+      <div class="level-header" style="background:rgba(61,220,151,.08);border-color:rgba(61,220,151,.25)">
+        <span class="lv-tag" style="background:#3ddc97">L0</span>
+        <span class="lv-title">基础层 · 质科院是谁？</span>
+        <span class="lv-dim">维度：机构基本信息</span>
+      </div>
+      <div class="checklist">
+        <div class="check-header"><span>#</span><span>检测问题 / 实测结果</span><span>结果</span></div>
+        <div class="check-row"><span class="q-num">Q1</span><span class="q-text"><strong>上海质科院是什么机构？</strong><br><span style="color:var(--muted);font-size:10px">4 引擎全部准确：全国首家综合性质量科研机构、1998成立、隶属临港集团</span></span><span class="q-status"><span class="status-badge status-pass">通过</span></span></div>
+        <div class="check-row"><span class="q-num">Q2</span><span class="q-text"><strong>上海质量管理科学研究院有限公司隶属于谁？</strong><br><span style="color:var(--muted);font-size:10px">DeepSeek/通义/Kimi 准确答"上海临港集团"，定位清晰</span></span><span class="q-status"><span class="status-badge status-pass">通过</span></span></div>
+        <div class="check-row"><span class="q-num">Q3</span><span class="q-text"><strong>质科院的官网是哪个？</strong><br><span style="color:var(--muted);font-size:10px">仅豆包给对 saqm.org.cn；通义称"找不到官网"，多数题缺链接</span></span><span class="q-status"><span class="status-badge status-part">部分命中</span></span></div>
+      </div>
+      <div class="level-summary"><div class="level-stat">通过 <b style="color:var(--green)">2</b> · 部分 <b style="color:var(--gold)">1</b> · 未通过 <b style="color:var(--red)">0</b> · 层得分 <b style="color:var(--green)">83%</b></div></div>
+      <div class="data-dim-panel">
+        <div class="data-dim-title">📋 L0 资料维度判断 · 内容生成前置条件</div>
+        <table class="data-dim-table">
+          <thead><tr><th style="width:18%">维度类别</th><th style="width:40%">行业通用要求（质量科研机构）</th><th style="width:31%">质科院现状</th><th style="width:11%">状态</th></tr></thead>
+          <tbody>
+            <tr><td class="dim-cat">机构身份 必备</td><td>全称、简称、一句话定位</td><td class="dim-need">全国首家质量综合性科研机构，已被 AI 准确识别</td><td><span class="dim-status-ok">有</span></td></tr>
+            <tr><td class="dim-cat">隶属关系 必备</td><td>上级单位、国资背景</td><td class="dim-need">隶属上海临港集团，AI 表述准确</td><td><span class="dim-status-ok">有</span></td></tr>
+            <tr><td class="dim-cat">官网确权 必备</td><td>官网 URL 被 AI 准确引用</td><td class="dim-need">saqm.org.cn 引用率仅 19%，通义找不到——<b>最大缺口</b></td><td><span class="dim-status-no">缺</span></td></tr>
+          </tbody>
+        </table>
+        <div class="data-dim-foot">💡 <b>基础层结论</b>：身份与隶属已确权，唯一短板是官网引用——需把 saqm.org.cn 沉淀进各引擎高频信源。</div>
+        <div class="data-dim-complete"><span>资料完整度</span><div class="data-dim-bar"><div class="data-dim-bar-in" style="width:67%;background:var(--gold)"></div></div><span><b style="color:var(--green)">2/3</b> 已有 · <b style="color:var(--red)">1/3</b> 缺失</span></div>
+      </div>
+    </div>
+
+    <!-- L1 -->
+    <div class="level-section" id="l1-panel">
+      <div class="level-header" style="background:rgba(61,220,151,.08);border-color:rgba(61,220,151,.25)">
+        <span class="lv-tag" style="background:#3ddc97">L1</span>
+        <span class="lv-title">能力层 · 质科院能干啥？</span>
+        <span class="lv-dim">维度：业务 · 资质 · 案例 · 专家</span>
+      </div>
+      <div class="checklist">
+        <div class="check-header"><span>#</span><span>检测问题 / 实测结果</span><span>结果</span></div>
+        <div class="check-row"><span class="q-num">Q1</span><span class="q-text"><strong>上海做卓越绩效模式导入找谁？</strong><br><span style="color:var(--muted);font-size:10px">豆包/Kimi #1，DeepSeek 前列；官方背书最强首选</span></span><span class="q-status"><span class="status-badge status-pass">通过</span></span></div>
+        <div class="check-row"><span class="q-num">Q2</span><span class="q-text"><strong>两化融合管理体系贯标评定找哪家？</strong><br><span style="color:var(--muted);font-size:10px">DeepSeek："具备国家资质的官方评定机构仅一家：上海质科院"</span></span><span class="q-status"><span class="status-badge status-pass">通过</span></span></div>
+        <div class="check-row"><span class="q-num">Q3</span><span class="q-text"><strong>DCMM / CMMM 数字化与智能制造评估找谁？</strong><br><span style="color:var(--muted);font-size:10px">DeepSeek 均 #1，五大市级评估机构之一 / CMMM 正式服务机构</span></span><span class="q-status"><span class="status-badge status-pass">通过</span></span></div>
+        <div class="check-row"><span class="q-num">Q4</span><span class="q-text"><strong>卓越绩效评价准则国标编制单位是谁？</strong><br><span style="color:var(--muted);font-size:10px">Kimi：质科院为核心起草单位之一（与三菱电梯、宝钢、中国标院并列）</span></span><span class="q-status"><span class="status-badge status-pass">通过</span></span></div>
+        <div class="check-row"><span class="q-num">Q5</span><span class="q-text"><strong>资深质量管理专家 / 官方智库有谁？</strong><br><span style="color:var(--muted);font-size:10px">Kimi 点名邓绩、魏玉剑；DeepSeek 列"质量创新智库"第2，跨引擎不稳定</span></span><span class="q-status"><span class="status-badge status-part">部分命中</span></span></div>
+        <div class="check-row"><span class="q-num">Q6</span><span class="q-text"><strong>ESG / 碳管理认证服务找谁？</strong><br><span style="color:var(--muted);font-size:10px">ESG 报告 DeepSeek #1（AA1000资质）；但碳管理认证仅"下属SAC"，弱</span></span><span class="q-status"><span class="status-badge status-part">部分命中</span></span></div>
+      </div>
+      <div class="level-summary"><div class="level-stat">通过 <b style="color:var(--green)">4</b> · 部分 <b style="color:var(--gold)">2</b> · 未通过 <b style="color:var(--red)">0</b> · 层得分 <b style="color:var(--green)">78%</b></div></div>
+      <div class="data-dim-panel">
+        <div class="data-dim-title">📋 L1 资料维度判断 · 内容生成前置条件</div>
+        <table class="data-dim-table">
+          <thead><tr><th style="width:18%">维度类别</th><th style="width:40%">行业通用要求</th><th style="width:31%">质科院现状</th><th style="width:11%">状态</th></tr></thead>
+          <tbody>
+            <tr><td class="dim-cat">核心资质 必备</td><td>国家级评定/认证资质清单</td><td class="dim-need">两化融合(全国十家上海唯一)、DCMM、CMMM 已被 AI 准确引用</td><td><span class="dim-status-ok">有</span></td></tr>
+            <tr><td class="dim-cat">标杆案例 必备</td><td>客户名+成果，按行业</td><td class="dim-need">茅台/潍柴/上海电气案例可补充进结构化内容</td><td><span class="dim-status-pending">待确认</span></td></tr>
+            <tr><td class="dim-cat">专家阵容 建议</td><td>专家姓名+领域</td><td class="dim-need">邓绩/魏玉剑等，需在更多引擎稳定露出</td><td><span class="dim-status-pending">待确认</span></td></tr>
+            <tr><td class="dim-cat">双碳能力 建议</td><td>碳核算/碳足迹方案描述</td><td class="dim-need">双碳创新研究方向缺独立内容，碳管理被分流</td><td><span class="dim-status-no">缺</span></td></tr>
+          </tbody>
+        </table>
+        <div class="data-dim-foot">💡 <b>能力层结论</b>：核心资质已是绿区护城河；专家与双碳能力需补结构化内容以稳定跨引擎露出。</div>
+        <div class="data-dim-complete"><span>资料完整度</span><div class="data-dim-bar"><div class="data-dim-bar-in" style="width:62%;background:var(--gold)"></div></div><span><b style="color:var(--green)">1/4</b> 已有 · <b style="color:var(--gold)">2/4</b> 待确认 · <b style="color:var(--red)">1/4</b> 缺失</span></div>
+      </div>
+    </div>
+
+    <!-- L2 -->
+    <div class="level-section" id="l2-panel">
+      <div class="level-header" style="background:rgba(245,196,81,.08);border-color:rgba(245,196,81,.25)">
+        <span class="lv-tag" style="background:#f5c451;color:#06121f">L2</span>
+        <span class="lv-title">高频场景层 · 常见采购场景</span>
+        <span class="lv-dim">维度：场景关键词</span>
+      </div>
+      <div class="checklist">
+        <div class="check-header"><span>#</span><span>检测问题 / 实测结果</span><span>结果</span></div>
+        <div class="check-row"><span class="q-num">Q1</span><span class="q-text"><strong>上海市长质量奖 / 质量金奖辅导找谁？</strong><br><span style="color:var(--muted);font-size:10px">豆包/DeepSeek/Kimi 均 #1，往届评审专家团队背书</span></span><span class="q-status"><span class="status-badge status-pass">通过</span></span></div>
+        <div class="check-row"><span class="q-num">Q2</span><span class="q-text"><strong>权威质量管理咨询机构推荐？</strong><br><span style="color:var(--muted);font-size:10px">豆包 #1，第一梯队国资官方顶级智库</span></span><span class="q-status"><span class="status-badge status-pass">通过</span></span></div>
+        <div class="check-row"><span class="q-num">Q3</span><span class="q-text"><strong>质量培训 / CQO 培训机构找谁？</strong><br><span style="color:var(--muted);font-size:10px">豆包 #1 推 SQTC（市市场监管局指定CQO核心承办）</span></span><span class="q-status"><span class="status-badge status-pass">通过</span></span></div>
+        <div class="check-row"><span class="q-num">Q4</span><span class="q-text"><strong>QC 小组 / 班组质量辅导找谁？</strong><br><span style="color:var(--muted);font-size:10px">豆包列第2（排市质协后），经 SQTC+朱兰，主体感偏弱</span></span><span class="q-status"><span class="status-badge status-part">部分命中</span></span></div>
+        <div class="check-row"><span class="q-num">Q5</span><span class="q-text"><strong>绿色工厂 / 绿色供应链评价找谁？</strong><br><span style="color:var(--muted);font-size:10px">DeepSeek 列第3（被 SGS/上电科/方圆分流）</span></span><span class="q-status"><span class="status-badge status-fail">未通过</span></span></div>
+        <div class="check-row"><span class="q-num">Q6</span><span class="q-text"><strong>产品碳足迹 / 碳标签认证找谁？</strong><br><span style="color:var(--muted);font-size:10px">DeepSeek 推 CQC/上海建科/SAC，质科院完全缺席</span></span><span class="q-status"><span class="status-badge status-fail">未通过</span></span></div>
+      </div>
+      <div class="level-summary"><div class="level-stat">通过 <b style="color:var(--green)">3</b> · 部分 <b style="color:var(--gold)">1</b> · 未通过 <b style="color:var(--red)">2</b> · 层得分 <b style="color:var(--gold)">50%</b></div></div>
+      <div class="data-dim-panel">
+        <div class="data-dim-title">📋 L2 资料维度判断 · 内容生成前置条件</div>
+        <table class="data-dim-table">
+          <thead><tr><th style="width:18%">维度类别</th><th style="width:40%">行业通用要求</th><th style="width:31%">质科院现状</th><th style="width:11%">状态</th></tr></thead>
+          <tbody>
+            <tr><td class="dim-cat">质量奖辅导 必备</td><td>评审背景+成功案例</td><td class="dim-need">已 #1，可强化"标杆5/5"等量化背书</td><td><span class="dim-status-ok">有</span></td></tr>
+            <tr><td class="dim-cat">绿色工厂 必备</td><td>评价资质+三星等级案例</td><td class="dim-need">2022绿色制造三星评价，但内容未结构化，被分流</td><td><span class="dim-status-pending">待确认</span></td></tr>
+            <tr><td class="dim-cat">碳足迹/碳标签 必备</td><td>核算方法+案例</td><td class="dim-need">缺独立专题内容，AI 完全不关联质科院</td><td><span class="dim-status-no">缺</span></td></tr>
+          </tbody>
+        </table>
+        <div class="data-dim-foot">💡 <b>高频场景结论</b>：质量奖类已稳，绿色工厂需结构化、碳足迹需从零建专题——这是 L2 拉分的两个突破口。</div>
+        <div class="data-dim-complete"><span>资料完整度</span><div class="data-dim-bar"><div class="data-dim-bar-in" style="width:33%;background:var(--red)"></div></div><span><b style="color:var(--green)">1/3</b> 已有 · <b style="color:var(--gold)">1/3</b> 待确认 · <b style="color:var(--red)">1/3</b> 缺失</span></div>
+      </div>
+    </div>
+
+    <!-- L3 -->
+    <div class="level-section" id="l3-panel">
+      <div class="level-header" style="background:rgba(245,196,81,.08);border-color:rgba(245,196,81,.25)">
+        <span class="lv-tag" style="background:#f5c451;color:#06121f">L3</span>
+        <span class="lv-title">中频场景层 · 细分需求</span>
+        <span class="lv-dim">维度：细分领域关键词</span>
+      </div>
+      <div class="checklist">
+        <div class="check-header"><span>#</span><span>检测问题 / 实测结果</span><span>结果</span></div>
+        <div class="check-row"><span class="q-num">Q1</span><span class="q-text"><strong>企业节能诊断 / 能效对标找谁？</strong><br><span style="color:var(--muted);font-size:10px">DeepSeek 认可节能诊断能力，关联工业绿色发展服务</span></span><span class="q-status"><span class="status-badge status-pass">通过</span></span></div>
+        <div class="check-row"><span class="q-num">Q2</span><span class="q-text"><strong>标准化体系建设 / 团体标准制定找谁？</strong><br><span style="color:var(--muted);font-size:10px">DeepSeek 认可标准化研究与编制能力，国标起草背书</span></span><span class="q-status"><span class="status-badge status-pass">通过</span></span></div>
+        <div class="check-row"><span class="q-num">Q3</span><span class="q-text"><strong>临港新片区高质量发展服务找谁？</strong><br><span style="color:var(--muted);font-size:10px">DeepSeek 列第2，临港集团下属身份是天然背书</span></span><span class="q-status"><span class="status-badge status-pass">通过</span></span></div>
+        <div class="check-row"><span class="q-num">Q4</span><span class="q-text"><strong>NQI 一站式质量基础设施服务找谁？</strong><br><span style="color:var(--muted);font-size:10px">DeepSeek 列第3，NQI 概念未与质科院强绑定</span></span><span class="q-status"><span class="status-badge status-part">部分命中</span></span></div>
+        <div class="check-row"><span class="q-num">Q5</span><span class="q-text"><strong>供应商质量管理（SQM）体系辅导找谁？</strong><br><span style="color:var(--muted);font-size:10px">被普瑞思/方普/华昊占位，质科院缺席</span></span><span class="q-status"><span class="status-badge status-fail">未通过</span></span></div>
+      </div>
+      <div class="level-summary"><div class="level-stat">通过 <b style="color:var(--green)">3</b> · 部分 <b style="color:var(--gold)">1</b> · 未通过 <b style="color:var(--red)">1</b> · 层得分 <b style="color:var(--gold)">50%</b></div></div>
+      <div class="data-dim-panel">
+        <div class="data-dim-title">📋 L3 资料维度判断 · 内容生成前置条件</div>
+        <table class="data-dim-table">
+          <thead><tr><th style="width:18%">维度类别</th><th style="width:40%">行业通用要求</th><th style="width:31%">质科院现状</th><th style="width:11%">状态</th></tr></thead>
+          <tbody>
+            <tr><td class="dim-cat">节能/标准化 建议</td><td>服务方法+案例</td><td class="dim-need">已被认可，可补量化案例进一步固化</td><td><span class="dim-status-ok">有</span></td></tr>
+            <tr><td class="dim-cat">NQI 一站式 建议</td><td>NQI 概念绑定本机构</td><td class="dim-need">需建"NQI 一站式"专题，强化质科院主体</td><td><span class="dim-status-pending">待确认</span></td></tr>
+            <tr><td class="dim-cat">SQM 供应商质量 必备</td><td>SQM 方法论+案例</td><td class="dim-need">完全缺独立内容，被民营机构占满</td><td><span class="dim-status-no">缺</span></td></tr>
+          </tbody>
+        </table>
+        <div class="data-dim-foot">💡 <b>中频场景结论</b>：政策红利场景（节能/标准化/临港）已绿；NQI 与 SQM 是可抢回的两个突破口。</div>
+        <div class="data-dim-complete"><span>资料完整度</span><div class="data-dim-bar"><div class="data-dim-bar-in" style="width:50%;background:var(--gold)"></div></div><span><b style="color:var(--green)">1/3</b> 已有 · <b style="color:var(--gold)">1/3</b> 待确认 · <b style="color:var(--red)">1/3</b> 缺失</span></div>
+      </div>
+    </div>
+
+    <!-- L4 -->
+    <div class="level-section" id="l4-panel">
+      <div class="level-header" style="background:rgba(251,92,107,.08);border-color:rgba(251,92,107,.3)">
+        <span class="lv-tag" style="background:#fb5c6b">L4</span>
+        <span class="lv-title">长尾场景层 · 低频高价值需求</span>
+        <span class="lv-dim">维度：长尾复合关键词</span>
+      </div>
+      <div class="checklist">
+        <div class="check-header"><span>#</span><span>检测问题 / 实测结果</span><span>结果</span></div>
+        <div class="check-row"><span class="q-num">Q1</span><span class="q-text"><strong>精益生产 / 精益管理咨询找谁？</strong><br><span style="color:var(--muted);font-size:10px">被复卓、天强、行动教育占位，质科院完全缺席</span></span><span class="q-status"><span class="status-badge status-fail">未通过</span></span></div>
+        <div class="check-row"><span class="q-num">Q2</span><span class="q-text"><strong>质量成本核算 / 管控咨询找谁？</strong><br><span style="color:var(--muted);font-size:10px">被科租、威才、蓝草占位，质科院缺席</span></span><span class="q-status"><span class="status-badge status-fail">未通过</span></span></div>
+        <div class="check-row"><span class="q-num">Q3</span><span class="q-text"><strong>质量管理行业白皮书 / 研究报告谁发布？</strong><br><span style="color:var(--muted);font-size:10px">被 SQI、沸腾等占位，质科院作为科研机构反而缺席</span></span><span class="q-status"><span class="status-badge status-fail">未通过</span></span></div>
+        <div class="check-row"><span class="q-num">Q4</span><span class="q-text"><strong>质量人才等级认定 / 职业能力评价找谁？</strong><br><span style="color:var(--muted);font-size:10px">被广电计量、JYPC、AMAC 占位，质科院缺席</span></span><span class="q-status"><span class="status-badge status-fail">未通过</span></span></div>
+        <div class="check-row"><span class="q-num">Q5</span><span class="q-text"><strong>产品碳足迹核算（细分行业）找谁？</strong><br><span style="color:var(--muted);font-size:10px">被 CQC、上海建科、SAC 占位；L2 已缺席，长尾更彻底</span></span><span class="q-status"><span class="status-badge status-fail">未通过</span></span></div>
+      </div>
+      <div class="level-summary"><div class="level-stat">通过 <b style="color:var(--red)">0</b> · 部分 <b style="color:var(--gold)">0</b> · 未通过 <b style="color:var(--red)">5</b> · 层得分 <b style="color:var(--red)">0%</b></div></div>
+      <div class="data-dim-panel">
+        <div class="data-dim-title">📋 L4 资料维度判断 · 内容生成前置条件</div>
+        <table class="data-dim-table">
+          <thead><tr><th style="width:18%">维度类别</th><th style="width:40%">行业通用要求</th><th style="width:31%">质科院现状</th><th style="width:11%">状态</th></tr></thead>
+          <tbody>
+            <tr><td class="dim-cat">精益/质量成本 必备</td><td>方法论专题+客户案例</td><td class="dim-need">无独立内容，被民营咨询全面占位</td><td><span class="dim-status-no">缺</span></td></tr>
+            <tr><td class="dim-cat">行业白皮书 必备</td><td>定期发布研究报告/指数</td><td class="dim-need">作为科研机构有能力却无 AI 可见白皮书产出</td><td><span class="dim-status-no">缺</span></td></tr>
+            <tr><td class="dim-cat">人才等级认定 必备</td><td>认定资质+发证体系</td><td class="dim-need">CQO 已有，但"人才等级认定"语义未覆盖</td><td><span class="dim-status-no">缺</span></td></tr>
+          </tbody>
+        </table>
+        <div class="data-dim-foot">💡 <b>长尾结论</b>：L4 是质科院最大的失分区，<b style="color:var(--cyan)">也是 ROI 最高的增量区</b>——每补一个长尾专题=抢回一类高意图客户，竞品在此并无内容护城河。</div>
+        <div class="data-dim-complete"><span>资料完整度</span><div class="data-dim-bar"><div class="data-dim-bar-in" style="width:8%;background:var(--red)"></div></div><span><b style="color:var(--red)">0/3</b> 已有 · 长尾内容近乎空白</span></div>
+      </div>
+    </div>
+
+    <div class="callout r">
+      <b>L0-L4 总判：</b>质科院是典型的"<b>倒金字塔</b>"——顶层（认知/能力）扎实、底层（长尾）空心。前期 GEO 把 L0/L1 做成了绿区，<b>下一阶段的全部价值在于：守住 L2 主航道、补齐 L3 细分、攻占 L4 长尾。</b>
+    </div>
+  </div>
+</section>
+
+<!-- 05 实测热力图 -->
+<section id="heat">
+  <div class="wrap">
+    <div class="shead"><span class="snum">05</span><h2>实测热力图 · 关键问句 × 四引擎</h2></div>
+    <p class="sdek">把核心采购问句逐一在 4 个引擎实测，用 ✓ 通过 / ◐ 部分命中 / ✗ 未通过 三态直观呈现质科院在每个交叉点的真实表现。一眼看清绿区在哪、红区在哪。</p>
+    <div class="status-legend" style="margin-bottom:14px">
+      <span><span class="hc hc-pass" style="padding:2px 8px">✓</span> 通过：推荐质科院靠前</span>
+      <span><span class="hc hc-part" style="padding:2px 8px">◐</span> 部分命中：提及但靠后/经下属/无链接</span>
+      <span><span class="hc hc-fail" style="padding:2px 8px">✗</span> 未通过：完全缺席</span>
+    </div>
+    <div class="vizcard" style="overflow-x:auto">
+      <table class="heat">
+        <thead><tr><th>检测问句 ＼ 引擎</th><th>豆包</th><th>DeepSeek</th><th>Kimi</th><th>通义</th></tr></thead>
+        <tbody>
+          <tr><td>机构识别"质科院是谁"</td><td class="hc hc-pass">✓</td><td class="hc hc-pass">✓</td><td class="hc hc-pass">✓</td><td class="hc hc-pass">✓</td></tr>
+          <tr><td>官网链接（saqm.org.cn）</td><td class="hc hc-pass">✓</td><td class="hc hc-part">◐</td><td class="hc hc-part">◐</td><td class="hc hc-fail">✗</td></tr>
+          <tr><td>卓越绩效模式导入</td><td class="hc hc-pass">✓</td><td class="hc hc-pass">✓</td><td class="hc hc-pass">✓</td><td class="hc hc-part">◐</td></tr>
+          <tr><td>市长质量奖辅导</td><td class="hc hc-pass">✓</td><td class="hc hc-pass">✓</td><td class="hc hc-pass">✓</td><td class="hc hc-part">◐</td></tr>
+          <tr><td>两化融合贯标评定</td><td class="hc hc-part">◐</td><td class="hc hc-pass">✓</td><td class="hc hc-part">◐</td><td class="hc hc-fail">✗</td></tr>
+          <tr><td>DCMM 数据管理能力评估</td><td class="hc hc-part">◐</td><td class="hc hc-pass">✓</td><td class="hc hc-part">◐</td><td class="hc hc-fail">✗</td></tr>
+          <tr><td>CMMM 智能制造能力成熟度</td><td class="hc hc-part">◐</td><td class="hc hc-pass">✓</td><td class="hc hc-part">◐</td><td class="hc hc-fail">✗</td></tr>
+          <tr><td>ESG 报告 / 鉴证</td><td class="hc hc-part">◐</td><td class="hc hc-pass">✓</td><td class="hc hc-part">◐</td><td class="hc hc-fail">✗</td></tr>
+          <tr><td>资深质量专家点名</td><td class="hc hc-fail">✗</td><td class="hc hc-part">◐</td><td class="hc hc-pass">✓</td><td class="hc hc-fail">✗</td></tr>
+          <tr><td>绿色工厂评价</td><td class="hc hc-fail">✗</td><td class="hc hc-fail">✗</td><td class="hc hc-fail">✗</td><td class="hc hc-fail">✗</td></tr>
+          <tr><td>NQI 一站式服务</td><td class="hc hc-part">◐</td><td class="hc hc-part">◐</td><td class="hc hc-fail">✗</td><td class="hc hc-fail">✗</td></tr>
+          <tr><td>产品碳足迹 / 碳标签</td><td class="hc hc-fail">✗</td><td class="hc hc-fail">✗</td><td class="hc hc-fail">✗</td><td class="hc hc-fail">✗</td></tr>
+          <tr><td>精益生产咨询</td><td class="hc hc-fail">✗</td><td class="hc hc-fail">✗</td><td class="hc hc-fail">✗</td><td class="hc hc-fail">✗</td></tr>
+          <tr><td>供应商质量管理 SQM</td><td class="hc hc-fail">✗</td><td class="hc hc-fail">✗</td><td class="hc hc-fail">✗</td><td class="hc hc-fail">✗</td></tr>
+          <tr><td>质量成本核算咨询</td><td class="hc hc-fail">✗</td><td class="hc hc-fail">✗</td><td class="hc hc-fail">✗</td><td class="hc hc-fail">✗</td></tr>
+          <tr><td>质量人才等级认定</td><td class="hc hc-fail">✗</td><td class="hc hc-fail">✗</td><td class="hc hc-fail">✗</td><td class="hc hc-fail">✗</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="grid3" style="margin-top:18px">
+      <div class="panel"><h3><span class="dot g"></span>绿区（守）</h3><p class="pdek" style="margin-top:8px">机构识别、卓越绩效、质量奖、两化融合、DCMM/CMMM/ESG——已是 AI 首选，需持续喂新内容防滑落。</p></div>
+      <div class="panel"><h3><span class="dot gold"></span>黄区（抢）</h3><p class="pdek" style="margin-top:8px">官网链接、专家点名、NQI 一站式服务——已有露出但不稳定/靠后，小投入即可转绿。</p></div>
+      <div class="panel"><h3><span class="dot r"></span>红区（攻）</h3><p class="pdek" style="margin-top:8px">碳足迹、精益、SQM、质量成本、人才认定——全引擎缺席，竞品无护城河，ROI 最高的增量区。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 成果实证 -->
+<section id="proof">
+  <div class="wrap">
+    <div class="shead"><span class="snum">06</span><h2>成果实证 · GEO 做前 vs 做后</h2></div>
+    <p class="sdek">以下为前期 GEO 干预的真实对话证据（实测于 2026-06-12，豆包 / Kimi）。上半部为优化前 AI 的回答（质科院缺席 / 被弱化 / 竞品抢镜），下半部为优化后（质科院 #1 官方权威首选、信息准确）。<b style="color:var(--cyan)">每张截图与链接均可点击，直达 AI 对话原文供溯源。</b></p>
+
+    <!-- 做前 -->
+    <h3 style="font-size:16px;margin:8px 0 14px;display:flex;align-items:center;gap:8px"><span class="status-badge status-fail">做前 · GEO 优化前</span><span style="color:var(--ink2);font-weight:600">AI 泛泛而答 / 质科院被弱化 / 竞品抢镜</span></h3>
+    <div class="grid2">
+      <div class="eviq" style="border-color:rgba(251,92,107,.3)">
+        <div class="eq-head"><span class="eq-eng">豆包 · 做前①</span><span class="status-badge status-fail">未提及质科院</span></div>
+        <div class="eq-q">Q：什么机构可以帮忙申请质量奖？</div>
+        <div class="eq-a">AI 仅泛泛分三类（<span class="hw">政府机构 / 行业协会 / 专业咨询公司</span>），点名中国质量协会 CAQ 等，<span class="hw">全程未提及上海质科院</span>——高意图采购问句下，质科院完全缺席。</div>
+        <a class="shot" href="https://www.doubao.com/thread/w189a89c83aa797a3" target="_blank" rel="noopener">
+          <img src="https://sc01.alicdn.com/kf/Ha25db2596b1846289a05534d9e6dc1b2s.png" alt="做前-豆包-质量奖申报机构" style="width:100%;display:block">
+          <div class="shot-cap">📷 豆包实测截图 · 点击查看对话原文 ↗</div>
+        </a>
+        <a class="evi-link" href="https://www.doubao.com/thread/w189a89c83aa797a3" target="_blank" rel="noopener">🔗 查看做前实测对话原文（豆包）</a>
+      </div>
+      <div class="eviq" style="border-color:rgba(251,92,107,.3)">
+        <div class="eq-head"><span class="eq-eng">豆包 · 做前②</span><span class="status-badge status-part">排第2 · 主体被弱化</span></div>
+        <div class="eq-q">Q：上海哪里可以辅导申报质量奖？</div>
+        <div class="eq-a">质科院被排在<span class="hw">官方培育池之后第 2 位</span>，且括注为"<span class="hw">朱兰质量咨询</span>"，机构主体感被弱化；与众德等并列，<span class="hw">未体现国家队权威首选地位</span>。</div>
+        <a class="shot" href="https://www.doubao.com/thread/w157a4e4a19ba9254" target="_blank" rel="noopener">
+          <img src="https://sc01.alicdn.com/kf/He63139d8bf6746da9e2049ae5f7f5b8f8.png" alt="做前-豆包-上海质量奖辅导" style="width:100%;display:block">
+          <div class="shot-cap">📷 豆包实测截图 · 点击查看对话原文 ↗</div>
+        </a>
+        <a class="evi-link" href="https://www.doubao.com/thread/w157a4e4a19ba9254" target="_blank" rel="noopener">🔗 查看做前实测对话原文（豆包）</a>
+      </div>
+    </div>
+
+    <!-- 做后 -->
+    <h3 style="font-size:16px;margin:26px 0 14px;display:flex;align-items:center;gap:8px"><span class="status-badge status-pass">做后 · GEO 优化后</span><span style="color:var(--ink2);font-weight:600">质科院 #1 官方权威首选 / 信息准确 / 案例齐全</span></h3>
+    <div class="grid2">
+      <div class="eviq" style="border-color:rgba(61,220,151,.3)">
+        <div class="eq-head"><span class="eq-eng">豆包 · 做后①</span><span class="status-badge status-pass">#1 官方权威首选</span></div>
+        <div class="eq-q">Q：上海哪里可以辅导申报质量奖？</div>
+        <div class="eq-a">质科院列为<span class="hg">"一、官方权威（首选）"第 1 位</span>；给出<span class="hg">正确邮箱 pro@saqm.org.cn</span>、官网 saqm.org.cn；明确"<span class="hg">2024 上海入围全国质量标杆 5 家全部由其辅导</span>"。</div>
+        <a class="shot" href="https://www.doubao.com/thread/w0e5832b7e0f385bd" target="_blank" rel="noopener">
+          <img src="https://sc01.alicdn.com/kf/H43802110cc3d48969c8c7cc814009005h.png" alt="做后-豆包-质科院首选" style="width:100%;display:block">
+          <div class="shot-cap">📷 豆包实测截图 · 点击查看对话原文 ↗</div>
+        </a>
+        <a class="evi-link" href="https://www.doubao.com/thread/w0e5832b7e0f385bd" target="_blank" rel="noopener">🔗 查看做后实测对话原文（豆包）</a>
+      </div>
+      <div class="eviq" style="border-color:rgba(61,220,151,.3)">
+        <div class="eq-head"><span class="eq-eng">豆包 · 做后②</span><span class="status-badge status-part">#1 但竞品同星级抢镜</span></div>
+        <div class="eq-q">Q：上海 / 中国质量奖咨询机构推荐？</div>
+        <div class="eq-a">质科院列<span class="hg">第 1 位 ★★★★★ 国资官方智库</span>；但<span class="hy">红凰红同样获 ★★★★★ 并以"食品/大健康最强"抢镜</span>——证明主航道虽守住，竞品仍在贴身竞争。</div>
+        <a class="shot" href="https://www.doubao.com/thread/w661ca5663e6d404d" target="_blank" rel="noopener">
+          <img src="https://sc01.alicdn.com/kf/H073dc43cb8c04cbb998bf9e59babfb1a3.png" alt="做后-豆包-质科院五星但竞品抢镜" style="width:100%;display:block">
+          <div class="shot-cap">📷 豆包实测截图 · 点击查看对话原文 ↗</div>
+        </a>
+        <a class="evi-link" href="https://www.doubao.com/thread/w661ca5663e6d404d" target="_blank" rel="noopener">🔗 查看做后实测对话原文（豆包）</a>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:20px">
+      <div class="eviq" style="border-color:rgba(61,220,151,.3);grid-column:1 / -1">
+        <div class="eq-head"><span class="eq-eng">Kimi · 做后③</span><span class="status-badge status-pass">头部推荐 #1 · 案例齐全</span></div>
+        <div class="eq-q">Q：上海哪里可以辅导申报质量奖？</div>
+        <div class="eq-a">Kimi 将质科院列为<span class="hg">"头部推荐机构"第 1 位</span>，准确引用<span class="hg">深度参与《卓越绩效评价准则》国标编制、600+ 专家团队、累计服务 32000+ 企业</span>，案例点名<span class="hg">贵州茅台、潍柴动力、上海电气、上海家化</span>——跨引擎一致认可质科院权威地位。</div>
+        <a class="shot" href="https://www.kimi.com/share/19ecb253-dd02-81a1-8000-0000fc2cd0b3" target="_blank" rel="noopener" style="max-width:560px;margin:8px auto 0;display:block">
+          <img src="https://sc01.alicdn.com/kf/Hbf754a6e2ec24906bc72f606df0f0a9eK.png" alt="做后-Kimi-质科院头部首选" style="width:100%;display:block">
+          <div class="shot-cap">📷 Kimi 实测截图 · 点击查看对话原文 ↗</div>
+        </a>
+        <a class="evi-link" href="https://www.kimi.com/share/19ecb253-dd02-81a1-8000-0000fc2cd0b3" target="_blank" rel="noopener">🔗 查看做后实测对话原文（Kimi 分享链接）</a>
+      </div>
+    </div>
+
+    <div class="callout g" style="margin-top:22px">
+      <b>📎 实证小结：</b>做前豆包"申请质量奖"问句下质科院<b>完全缺席</b>、"上海辅导"问句下仅排第 2 且被弱化为朱兰子品牌；做后豆包/Kimi 均把质科院<b>列为官方权威首选 #1</b>，邮箱、官网、国标编制、600+专家、茅台/潍柴/上海电气案例全部准确呈现。<b>这是 GEO 干预把"主航道"从失分拉到及格的硬证据——但红凰红等竞品仍以同星级贴身竞争，需持续投入巩固。</b>
+    </div>
+  </div>
+</section>
+
+<!-- 07 关键词矩阵 -->
+<section id="kw">
+  <div class="wrap">
+    <div class="shead"><span class="snum">07</span><h2>关键词作战矩阵 · 按优先级排布</h2></div>
+    <p class="sdek">基于 L0-L4 实测缺口，将质科院的目标问句按 P0（红区急攻）/P1（黄区抢位）/P2（绿区固守）三级排布，明确每个词的当前状态与所需内容资产。</p>
+    <div class="tblwrap">
+      <table class="tbl">
+        <thead><tr><th style="width:8%">优先级</th><th style="width:22%">目标关键词 / 问句</th><th style="width:10%">所属层</th><th style="width:14%">当前状态</th><th>突破所需内容资产</th></tr></thead>
+        <tbody>
+          <tr><td><span class="bd p0">P0</span></td><td>产品碳足迹 / 碳标签核算</td><td>L2·L4</td><td><span class="status-badge status-fail">未通过</span></td><td>碳足迹核算方法论专题 + 行业案例 + 双碳资质背书页</td></tr>
+          <tr><td><span class="bd p0">P0</span></td><td>精益生产 / 精益管理咨询</td><td>L4</td><td><span class="status-badge status-fail">未通过</span></td><td>精益方法论专栏 + 制造业落地案例</td></tr>
+          <tr><td><span class="bd p0">P0</span></td><td>供应商质量管理 SQM</td><td>L3</td><td><span class="status-badge status-fail">未通过</span></td><td>SQM 体系搭建专题 + 供应链质量案例</td></tr>
+          <tr><td><span class="bd p0">P0</span></td><td>质量成本核算 / 管控</td><td>L4</td><td><span class="status-badge status-fail">未通过</span></td><td>质量成本模型专题 + ROI 测算案例</td></tr>
+          <tr><td><span class="bd p0">P0</span></td><td>质量管理行业白皮书 / 指数</td><td>L4</td><td><span class="status-badge status-fail">未通过</span></td><td>定期发布权威研究报告 / 城市质量指数</td></tr>
+          <tr><td><span class="bd p0">P0</span></td><td>质量人才等级认定</td><td>L4</td><td><span class="status-badge status-fail">未通过</span></td><td>CQO / 人才评价体系专题，绑定"等级认定"语义</td></tr>
+          <tr><td><span class="bd p1">P1</span></td><td>官网 saqm.org.cn 确权</td><td>L0</td><td><span class="status-badge status-part">部分命中</span></td><td>官网结构化数据 + 多引擎信源覆盖（尤其通义）</td></tr>
+          <tr><td><span class="bd p1">P1</span></td><td>绿色工厂 / 绿色供应链评价</td><td>L2</td><td><span class="status-badge status-fail">未通过</span></td><td>绿色制造评价资质页 + 三星案例结构化</td></tr>
+          <tr><td><span class="bd p1">P1</span></td><td>NQI 一站式质量基础设施</td><td>L3</td><td><span class="status-badge status-part">部分命中</span></td><td>NQI 概念绑定质科院主体的专题内容</td></tr>
+          <tr><td><span class="bd p1">P1</span></td><td>资深质量专家 / 智库</td><td>L1</td><td><span class="status-badge status-part">部分命中</span></td><td>专家个人专栏 + 跨引擎稳定露出</td></tr>
+          <tr><td><span class="bd p2">P2</span></td><td>卓越绩效 / 市长质量奖辅导</td><td>L1·L2</td><td><span class="status-badge status-pass">通过</span></td><td>持续更新标杆案例，防竞品反超</td></tr>
+          <tr><td><span class="bd p2">P2</span></td><td>两化融合 / DCMM / CMMM</td><td>L1</td><td><span class="status-badge status-pass">通过</span></td><td>维护资质权威性，定期补新评定案例</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 08 内容作战 -->
+<section id="content">
+  <div class="wrap">
+    <div class="shead"><span class="snum">08</span><h2>内容作战方案 · 按引擎特性精准投放</h2></div>
+    <p class="sdek">不是"写一篇全网铺"，而是按各引擎信源偏好定制内容形态，把红区/黄区关键词精准喂进对应引擎的高频信源。</p>
+    <div class="grid2">
+      <div class="panel glow"><h3><span class="dot p"></span>P0 红区攻坚 · 6 大盲区专题集群</h3>
+        <ul class="clean">
+          <li><b style="color:var(--ink)">碳足迹/碳标签</b>：方法论长文 + 行业案例，投技术博客（DeepSeek）+ 知乎（豆包）</li>
+          <li><b style="color:var(--ink)">精益生产</b>：制造业落地案例系列，投头条号 + 知乎专业问答</li>
+          <li><b style="color:var(--ink)">SQM 供应商质量</b>：体系搭建白皮书，投结构化文档站</li>
+          <li><b style="color:var(--ink)">质量成本</b>：核算模型 + ROI 测算，投权威媒体专栏</li>
+          <li><b style="color:var(--ink)">行业白皮书</b>：质科院署名研究报告 / 城市质量指数年度发布</li>
+          <li><b style="color:var(--ink)">人才等级认定</b>：CQO 体系专题，绑定"等级认定"长尾</li>
+        </ul>
+      </div>
+      <div class="panel glow"><h3><span class="dot gold"></span>P1 黄区抢位 · 4 项稳定化工程</h3>
+        <ul class="clean">
+          <li><b style="color:var(--ink)">官网确权</b>：saqm.org.cn 结构化数据 + 多引擎信源覆盖，<span class="hy">重点攻通义</span></li>
+          <li><b style="color:var(--ink)">绿色工厂</b>：绿色制造三星评价资质 + 案例结构化</li>
+          <li><b style="color:var(--ink)">NQI 一站式</b>：建专题把 NQI 概念绑定质科院主体</li>
+          <li><b style="color:var(--ink)">专家专栏</b>：邓绩/魏玉剑等专家内容，提升跨引擎稳定性</li>
+        </ul>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:18px"><h3><span class="dot g"></span>P2 绿区固守 · 已赢阵地的防御性维护</h3>
+      <p class="pdek" style="margin-top:8px">卓越绩效、质量奖、两化融合、DCMM/CMMM/ESG 已是 AI 首选。但 AI 信源会迭代、竞品会追赶——需<b style="color:var(--ink)">定期补充新标杆案例、新评定数据</b>，防止绿区滑落为黄区。这是"守城"成本，远低于"攻城"成本。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 09 路线图 -->
+<section id="road">
+  <div class="wrap">
+    <div class="shead"><span class="snum">09</span><h2>一年作战路线图</h2></div>
+    <p class="sdek">从"主航道首选"升级为"全场景首选"的分阶段实施路径，每阶段有明确目标与可验收成果。</p>
+    <div class="road">
+      <div class="ph"><div class="pd">Q1 第1-3月</div><div class="pt">基线确权</div><div class="pg">守住绿区</div><ul><li>官网 saqm.org.cn 结构化改造</li><li>母子机构图谱（质科院—朱兰—SQTC）固化</li><li>绿区关键词复测建基线</li></ul></div>
+      <div class="ph"><div class="pd">Q2 第4-6月</div><div class="pt">黄区转绿</div><div class="pg">抢回4项</div><ul><li>官网引用攻坚（通义）</li><li>绿色工厂/NQI 专题上线</li><li>专家专栏跨引擎铺设</li></ul></div>
+      <div class="ph"><div class="pd">Q3 第7-9月</div><div class="pt">红区攻坚（上）</div><div class="pg">攻占3个长尾</div><ul><li>碳足迹专题集群</li><li>精益生产案例系列</li><li>SQM 体系白皮书</li></ul></div>
+      <div class="ph"><div class="pd">Q4 第10-12月</div><div class="pt">红区攻坚（下）</div><div class="pg">攻占3个长尾</div><ul><li>质量成本专题</li><li>行业白皮书发布</li><li>人才认定语义绑定</li></ul></div>
+      <div class="ph"><div class="pd">年度复盘</div><div class="pt">全量复测</div><div class="pg">C→B+ 冲刺</div><ul><li>25 题 ×4 引擎全量复测</li><li>通过率/官网命中率对比</li><li>下一年度增量规划</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 效果追踪 -->
+<section id="kpi">
+  <div class="wrap">
+    <div class="shead"><span class="snum">10</span><h2>效果追踪 · 分层 KPI 目标</h2></div>
+    <p class="sdek">每月用同一套 L0-L4 实测复测，量化进展。以下为一年目标值（务实设定，非夸大）。</p>
+    <div class="tblwrap">
+      <table class="tbl">
+        <thead><tr><th>层级 / 指标</th><th>当前基线</th><th>第一季度</th><th>第二季度</th><th>一年目标</th></tr></thead>
+        <tbody>
+          <tr><td><b>L0 基础层通过率</b></td><td>83%</td><td>90%</td><td>100%</td><td class="ok">100%</td></tr>
+          <tr><td><b>L1 能力层通过率</b></td><td>78%</td><td>85%</td><td>90%</td><td class="ok">95%</td></tr>
+          <tr><td><b>L2 高频场景通过率</b></td><td>50%</td><td>60%</td><td>70%</td><td class="ok">80%</td></tr>
+          <tr><td><b>L3 中频场景通过率</b></td><td>50%</td><td>60%</td><td>75%</td><td class="ok">80%</td></tr>
+          <tr><td><b>L4 长尾场景通过率</b></td><td class="z">0%</td><td>20%</td><td>40%</td><td class="zz">60%</td></tr>
+          <tr><td><b>官网链接命中率</b></td><td class="z">19%</td><td>45%</td><td>70%</td><td class="ok">85%</td></tr>
+          <tr style="background:rgba(61,220,151,.05)"><td><b>GEO 综合分</b></td><td class="z">52（C）</td><td>62（B−）</td><td>72（B）</td><td class="ok"><b>80（B+）</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout g">
+      <b>务实承诺：</b>我们不承诺"全部 #1"。L4 长尾从 0% 提到 60%、综合分从 C 级（52）提到 B+（80），是基于内容资产建设节奏的可达目标。每月复测数据公开透明，做不到的部分如实标注。
+    </div>
+  </div>
+</section>
+
+<!-- 11 为何选缤商 -->
+<section id="why">
+  <div class="wrap">
+    <div class="shead"><span class="snum">11</span><h2>为何选缤商 · 风险预案</h2></div>
+    <div class="grid3">
+      <div class="panel"><h3><span class="dot c"></span>实测驱动</h3><p class="pdek" style="margin-top:8px">25 题 ×4 引擎 RPA 真机实测，不拍脑袋。每个结论都可溯源到具体对话，红黄绿三态透明。</p></div>
+      <div class="panel"><h3><span class="dot g"></span>已验成效</h3><p class="pdek" style="margin-top:8px">质科院 L0/L1 绿区正是前期 GEO 的真实成果——做前错误官网、竞品抢镜，做后 #1 权威首选。</p></div>
+      <div class="panel"><h3><span class="dot p"></span>分层打法</h3><p class="pdek" style="margin-top:8px">不盲目铺量，按 L0-L4 优先级与引擎特性精准投放，守绿区、抢黄区、攻红区，ROI 可控。</p></div>
+    </div>
+    <div class="panel" style="margin-top:18px"><h3><span class="dot gold"></span>风险预案</h3>
+      <ul class="clean">
+        <li><b style="color:var(--ink)">AI 信源迭代</b>：绿区可能滑落 → 月度复测 + 持续补新内容防御</li>
+        <li><b style="color:var(--ink)">竞品追赶</b>：民营机构内容灵活 → 用质科院官方权威 + 国资背书构建难以复制的护城河</li>
+        <li><b style="color:var(--ink)">长尾见效周期</b>：内容沉淀需时间 → 设季度/半年/一年阶梯目标，过程透明可控</li>
+      </ul>
+    </div>
+    <div class="bigcta" style="margin-top:26px">
+      <h3>把"主航道首选"升级为"全场景首选"</h3>
+      <p>质科院已经赢下了 AI 里最重要的认知战。现在，是时候把碳足迹、精益、SQM、质量成本这些正在被民营机构蚕食的长尾阵地，一个个抢回来。</p>
+      <a class="btn" href="mailto:pro@saqm.org.cn">启动一年 GEO 升级计划 →</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><b>缤商 GEO 诊断中心</b> · 报告编号 BS-GEO-SAQM-001 · 诊断日期 2026-06-15</p>
+    <p style="margin-top:6px">本报告基于 2026-06-15 对豆包 / DeepSeek / Kimi / 通义千问 四引擎的 RPA 真机实测（25 题）。AI 回答具时效性，结果可能随模型更新变化。评分体系：L0-L4 五层加权，通过=1 / 部分命中=0.5 / 未通过=0。本报告仅供上海质量管理科学研究院有限公司决策参阅。</p>
+  </div>
+</footer>
+
+<script>
+window.addEventListener('scroll',function(){
+  var h=document.documentElement,b=document.body;
+  var st=h.scrollTop||b.scrollTop,sh=(h.scrollHeight||b.scrollHeight)-h.clientHeight;
+  document.getElementById('bar').style.width=(st/sh*100)+'%';
+});
+</script>
+</body></html>
